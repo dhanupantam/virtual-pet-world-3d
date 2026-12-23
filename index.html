@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Pet World 3D</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fullscreen 3D Viewport -->
+  <div id="canvas-wrap" aria-label="3D Virtual Pet World House"></div>
+
+  <!-- Floating Puppy Reaction Bubble -->
+  <div id="pet-reaction-bubble" class="reaction-bubble" role="status" aria-live="polite"></div>
+
+  <!-- Top HUD -->
+  <header class="top-hud">
+    <!-- Pet Info & Needs Meters -->
+    <section class="pet-status-card" aria-label="Puppy Needs">
+      <div class="pet-header">
+        <div class="pet-title-wrap">
+          <span id="hud-pet-name" class="pet-name">Sunny</span>
+          <span id="hud-pet-breed" class="pet-breed">Golden Retriever</span>
+        </div>
+        <span id="hud-emotion" class="emotion-badge emo-good">Happy 😊</span>
+      </div>
+
+      <div class="meters-grid">
+        <div class="meter-item">
+          <div class="meter-label-row">
+            <span>😊 Happiness</span>
+            <span id="val-happiness">85%</span>
+          </div>
+          <div class="meter-track">
+            <div id="bar-happiness" class="meter-fill fill-happy" style="width: 85%"></div>
+          </div>
+        </div>
+
+        <div class="meter-item">
+          <div class="meter-label-row">
+            <span>🍖 Hunger</span>
+            <span id="val-hunger">75%</span>
+          </div>
+          <div class="meter-track">
+            <div id="bar-hunger" class="meter-fill fill-hunger" style="width: 75%"></div>
+          </div>
+        </div>
+
+        <div class="meter-item">
+          <div class="meter-label-row">
+            <span>⚡ Energy</span>
+            <span id="val-energy">90%</span>
+          </div>
+          <div class="meter-track">
+            <div id="bar-energy" class="meter-fill fill-energy" style="width: 90%"></div>
+          </div>
+        </div>
+
+        <div class="meter-item">
+          <div class="meter-label-row">
+            <span>🫧 Cleanliness</span>
+            <span id="val-cleanliness">88%</span>
+          </div>
+          <div class="meter-track">
+            <div id="bar-cleanliness" class="meter-fill fill-clean" style="width: 88%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Room Switcher -->
+    <nav class="room-nav" aria-label="House Rooms">
+      <button class="room-btn" type="button" data-room="bedroom">🛏️ <span class="room-label">Bedroom</span></button>
+      <button class="room-btn active" type="button" data-room="kitchen">🍽️ <span class="room-label">Kitchen</span></button>
+      <button class="room-btn" type="button" data-room="bathroom">🛁 <span class="room-label">Bathroom</span></button>
+      <button class="room-btn" type="button" data-room="garden">🌳 <span class="room-label">Garden</span></button>
+    </nav>
+
+    <!-- Points, Customize, Adopt & Audio -->
+    <div class="top-right-bar">
+      <div class="points-pill" title="Paw Points">
+        <span>🐾</span>
+        <span id="hud-points">40</span>
+      </div>
+      <button id="btn-open-shop" class="pill-btn accent" type="button">🎀 Customize</button>
+      <button id="btn-open-adopt" class="pill-btn" type="button">🐶 Adopt</button>
+      <button id="btn-mute" class="mute-btn" type="button" title="Mute / Unmute" aria-label="Toggle audio">🔊</button>
+    </div>
+  </header>
+
+  <!-- Mini-Game HUD -->
+  <div id="minigame-hud" class="minigame-hud hidden" aria-live="polite">
+    <div class="mg-info">
+      <h3 id="mg-title">🎯 Fetch Frenzy!</h3>
+      <p id="mg-desc">Click the glowing ring to throw the ball!</p>
+    </div>
+    <div class="mg-stats">
+      <span>⏱️ <span id="mg-timer">25s</span></span>
+      <span>🐾 <span id="mg-score">0</span></span>
+    </div>
+    <button id="mg-stop" class="mg-stop-btn" type="button">Finish</button>
+  </div>
+
+  <!-- Treat Catch Lane Controls -->
+  <div id="mg-catch-controls" class="mg-catch-controls hidden">
+    <button id="mg-left" class="mg-ctrl-btn" type="button" aria-label="Move Left">◀</button>
+    <button id="mg-jump" class="mg-ctrl-btn jump" type="button" aria-label="Jump">Jump ▲</button>
+    <button id="mg-right" class="mg-ctrl-btn" type="button" aria-label="Move Right">▶</button>
+  </div>
+
+  <!-- Bottom Interactive Action Dock -->
+  <div class="bottom-dock-wrap">
+    <!-- Food Selection Tray -->
+    <div id="feed-tray" class="sub-tray hidden" aria-label="Choose Food">
+      <div class="tray-title">Choose a tasty meal for your puppy</div>
+      <div id="food-grid" class="tray-grid"></div>
+    </div>
+
+    <!-- Play & Mini-Games Tray -->
+    <div id="play-tray" class="sub-tray hidden" aria-label="Choose Play Activity">
+      <div class="tray-title">Playtime &amp; Interactive Garden Mini-Games</div>
+      <div class="tray-grid">
+        <button id="play-ball" class="tray-item-btn" type="button">
+          <span class="tray-icon">⚽</span>
+          <span class="tray-name">Toss Ball</span>
+          <span class="tray-bonus">+14 😊</span>
+        </button>
+        <button id="play-toy" class="tray-item-btn" type="button">
+          <span class="tray-icon">🧸</span>
+          <span class="tray-name">Squeaky Toy</span>
+          <span class="tray-bonus">+12 😊</span>
+        </button>
+        <button id="play-minigame-fetch" class="tray-item-btn" type="button">
+          <span class="tray-icon">🎯</span>
+          <span class="tray-name">Fetch Frenzy</span>
+          <span class="tray-bonus">Mini-Game</span>
+        </button>
+        <button id="play-minigame-catch" class="tray-item-btn" type="button">
+          <span class="tray-icon">🍬</span>
+          <span class="tray-name">Treat Catch</span>
+          <span class="tray-bonus">Mini-Game</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Care Buttons -->
+    <div class="action-dock" role="toolbar" aria-label="Puppy Care Actions">
+      <button id="action-feed" class="action-btn feed" type="button">
+        <span class="action-icon">🍖</span>
+        <span class="action-label">Feed</span>
+      </button>
+      <button id="action-play" class="action-btn play" type="button">
+        <span class="action-icon">⚽</span>
+        <span class="action-label">Play</span>
+      </button>
+      <button id="action-bath" class="action-btn bath" type="button">
+        <span class="action-icon">🛁</span>
+        <span class="action-label">Bath</span>
+      </button>
+      <button id="action-sleep" class="action-btn sleep" type="button">
+        <span class="action-icon">🌙</span>
+        <span class="action-label">Sleep</span>
+      </button>
+      <button id="action-pet" class="action-btn pet" type="button">
+        <span class="action-icon">❤️</span>
+        <span class="action-label">Pet</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Pet Adoption Modal -->
+  <div id="adopt-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Pet Adoption Center">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h1 class="modal-title">🐾 Virtual Pet Adoption</h1>
+        <button id="btn-close-adopt" class="modal-close hidden" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-sub">
+        Pick your adorable 3D puppy companion! Feed, bathe, play mini-games, unlock cute outfits,
+        and decorate your puppy across 4 cozy rooms.
+      </p>
+
+      <div id="adopt-grid" class="adopt-grid"></div>
+
+      <div class="name-row">
+        <label for="adopt-name-input">Puppy Name:</label>
+        <input id="adopt-name-input" class="name-input" type="text" maxlength="18" value="Sunny" placeholder="Enter a cute name..." />
+      </div>
+
+      <button id="btn-confirm-adopt" class="primary-cta" type="button">Adopt Puppy &amp; Start Playing! 🏡</button>
+    </div>
+  </div>
+
+  <!-- Customization & Accessories Shop Modal -->
+  <div id="shop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Puppy Boutique">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">🎀 Puppy Boutique</h2>
+        <button id="btn-close-shop" class="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-sub">
+        Earn Paw Points (🐾) by caring for your puppy and playing mini-games!
+        Current balance: <strong id="shop-points">40</strong> 🐾
+      </p>
+
+      <div class="shop-tabs">
+        <button class="shop-tab active" type="button" data-cat="collars">💎 Collars</button>
+        <button class="shop-tab" type="button" data-cat="clothes">👕 Clothes</button>
+        <button class="shop-tab" type="button" data-cat="hats">👑 Hats</button>
+      </div>
+
+      <div id="shop-grid" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="vendor/three.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/puppy.js"></script>
+  <script src="js/house.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
